@@ -1,0 +1,20 @@
+# 服务器模式：把手机当 7x24 常驻设备时，额外关掉这些
+# 注意：断电重启后 nothing 会自动恢复，但 `dumpsys deviceidle disable` 会失效，
+# 需要重新跑 `opkit.ps1 server -On -Execute`。
+
+# --- 自动更新：半夜升级重启是"服务器"最常见的猝死原因 ---
+com.huawei.android.hwouc           # 华为/荣耀：系统更新（会自动下载整包）| risk:medium
+com.android.updater                # 部分 AOSP 机型：系统更新 | risk:medium
+com.xiaomi.market                  # MIUI：应用商店自动更新 | risk:medium
+com.android.vending                # Google Play 商店（自动更新全部 App）| risk:medium
+com.google.android.gms             # GMS 后台（没 Google 依赖就关，省电明显）| risk:high
+com.google.android.gsf             # GSF（同上）| risk:high
+
+# --- 后台唤醒源：这些会周期性把 CPU 拉起来 ---
+com.android.calendar               # 日历同步唤醒 | risk:medium
+com.android.email                  # 邮件轮询 | risk:medium
+com.android.providers.calendar     # 日历存储（内置黑名单，写了也拒绝）
+com.android.mms                    # 短信（收验证码要用，别关）| risk:high
+
+# 提示：真正压住休眠的是 `server -On` + Termux 的 `termux-wake-lock`。
+# 光关包不改策略，CPU 还是会被 Doze 摁下去。

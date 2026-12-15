@@ -1,0 +1,23 @@
+# AOSP / 原生安卓：安全的精简项
+# 语法： 包名  # 说明 | risk:low|medium|high | action:disable|uninstall
+# 默认动作是 disable（可逆）。想卸载必须写 action:uninstall 并加 -AllowUninstall。
+# 本机没有的包会自动跳过，不会报错。
+
+com.android.dreams.phototable     # 照片屏保（每天在后台加载图库）| risk:low
+com.android.dreams.basic          # 基础屏保 | risk:low
+com.android.wallpaper.livepicker  # 动态壁纸选择器 | risk:low
+com.android.wallpapercropper      # 壁纸裁剪，部分机型删了会崩壁纸设置 | risk:medium
+com.android.printspooler          # 打印后台服务 | risk:low
+com.android.bluetoothmidiservice  # 蓝牙 MIDI | risk:low
+com.android.apps.tag              # NFC 标签读写 | risk:low
+com.android.htmlviewer            # HTML 查看器（部分 App 用它打开本地网页）| risk:low
+com.android.bookmarkprovider      # 浏览器书签同步 | risk:low
+com.android.magicsmoke            # 动态壁纸：魔法烟雾 | risk:low
+com.android.noisefield            # 动态壁纸：噪声场 | risk:low
+com.android.email                 # AOSP 自带邮件（用 Gmail 就无法删）| risk:low
+com.android.exchange              # Exchange 同步服务 | risk:low
+com.android.browser               # AOSP 自带浏览器（保留 WebView，不影响其他 App）| risk:medium
+com.android.mediacenter           # 旧版媒体中心 | risk:low
+com.android.soundrecorder         # 录音机 | risk:low
+com.android.phone.recorder        # 通话录音 | risk:medium
+com.android.calendar              # 日历（很多人用它同步日程，谨慎）| risk:medium

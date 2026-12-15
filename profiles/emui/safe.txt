@@ -1,0 +1,29 @@
+# EMUI / HarmonyOS（华为、荣耀老机型）：安全档
+# 本清单已在荣耀 6X（BLN-AL20 / Android 7.0 / EMUI 5）上逐条核对包名。
+# 更高版本 EMUI / HarmonyOS 的包名有增删，先跑 `discover huawei` 核对。
+
+com.huawei.appmarket              # 华为应用市场（关了就不自动更新 App）| risk:low
+com.huawei.phoneservice           # 服务/客服 | risk:low
+com.huawei.mmitest                # 工厂硬件测试 | risk:low
+com.huawei.phonediagnose          # 硬件诊断 | risk:low
+com.huawei.android.chr            # 崩溃与异常上报 | risk:low
+com.huawei.imonitor                # 运行状态监控上报 | risk:low
+com.huawei.android.UEInfoCheck    # 用户体验信息采集 | risk:low
+com.huawei.android.projectmenu    # 工程菜单 | risk:low
+com.huawei.android.AutoRegSms     # 自动注册短信 | risk:low
+com.huawei.yellowpage             # 黄页（拨号界面黄页标签）| risk:low
+com.huawei.videoeditor            # 视频编辑 | risk:low
+com.huawei.screenrecorder         # 录屏（指关节录屏会失效）| risk:low
+com.huawei.contactscamcard        # 联系人黄页卡片 | risk:low
+com.huawei.indexsearch            # 全局搜索索引（耗电大户）| risk:medium
+com.huawei.indexsearch.observer   # 全局搜索索引观察者 | risk:medium
+com.huawei.android.thememanager   # 主题商店（关了主题/字体商店打不开）| risk:medium
+com.huawei.android.airsharing     # 多屏互动 / 投屏 | risk:medium
+com.huawei.KoBackup               # 本地备份 | risk:medium
+com.huawei.cryptosms.service      # 加密短信（部分银行验证码走这里）| risk:medium
+com.huawei.geofence               # 地理围栏（情景智能、到公司提醒会失效）| risk:medium
+com.huawei.android.hsf            # 华为服务框架（推送底座，关了很多 App 收不到消息）| risk:high
+com.huawei.android.pushagent      # 华为推送（同上）| risk:high
+com.huawei.hwid                   # 华为帐号（关掉=掉云空间/查找手机/应用市场登录）| risk:high
+com.huawei.android.findmyphone    # 查找我的手机 | risk:high
+com.huawei.android.hwouc          # 系统更新（见 server 清单说明）| risk:high

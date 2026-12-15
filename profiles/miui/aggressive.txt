@@ -1,0 +1,33 @@
+# MIUI / 小米：激进档（关完基本只剩电话、短信、相机、浏览器）
+# 这一档里有相当一部分是"关掉之后某个功能静默失效"，比如推送、云同步、找回手机。
+# 一次改 5~8 条，改完立刻 `snapshot -Tag step1` 对比，别一口气全上。
+
+com.miui.gallery                  # 小米相册（关掉等于没有图库，慎重）| risk:high
+com.miui.securitycenter           # 安全中心（权限管理入口，关了很麻烦）| risk:high
+com.miui.securityadd              # 安全中心扩展 | risk:high
+com.miui.virtualsim               # 小米移动（虚拟运营商）| risk:low
+com.miui.miwallpaper              # 壁纸服务（桌面可能变纯黑）| risk:high
+com.miui.android.fashiongallery   # 壁纸轮播 | risk:medium
+com.miui.personalassistant        # 负一屏 | risk:low
+com.miui.voiceassist              # 小爱同学 | risk:low
+com.miui.videoplayer              # 小米视频 | risk:low
+com.miui.yellowpage               # 黄页 | risk:low
+com.miui.cleanmaster              # 垃圾清理 | risk:low
+com.miui.greengarden              # 绿色守护（省电）| risk:medium
+com.miui.contentextension         # 传送门（长按识屏）| risk:low
+com.miui.thirdappassistant        # 三方应用助手（装 APK 会一直弹）| risk:low
+com.miui.newhome                  # 新版桌面（信息流）| risk:high
+com.xiaomi.gamecenter             # 小米游戏中心 | risk:low
+com.xiaomi.gamecenter.sdk.service # 游戏 SDK 服务 | risk:medium
+com.xiaomi.shop                   # 小米商城 | risk:low
+com.xiaomi.jr                     # 小米金融 | risk:low
+com.xiaomi.scanner                # 扫一扫 | risk:low
+com.miui.vipservice               # 会员服务 | risk:low
+com.miui.zman                     # 小米直播 | risk:low
+com.miui.dmregservice             # 设备迁移 | risk:low
+com.miui.mediaeditor              # 相册编辑器 | risk:low
+com.miui.audioeffect              # 音效（耳机音效会失效）| risk:medium
+com.miui.freeform                 # 小窗模式 | risk:medium
+com.miui.accessibility            # 无障碍 | risk:high
+com.miui.tsmclient                # 小米钱包/NFC 门禁公交卡 | risk:high
+com.miui.wallet                   # 小米钱包 | risk:high

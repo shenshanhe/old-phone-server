@@ -1,0 +1,26 @@
+# MIUI / 小米（含 HyperOS）：安全档
+# 包名随 MIUI 版本和国内/海外版不同，先用 `discover miui` 和 `discover xiaomi` 在本机核对，
+# 不存在的包脚本会自动跳过（标 MISS），不会误伤。
+
+com.miui.msa.global               # MSA 广告服务（海外版包名）| risk:low
+com.miui.msa                      # MSA 广告服务（国内版包名）| risk:low
+com.miui.systemAdSolution         # 系统广告方案（"智能服务"）| risk:low
+com.miui.analytics                # 用户行为统计上报 | risk:low
+com.miui.bugreport                # 用户反馈 | risk:low
+com.miui.miservice                # 服务与反馈 | risk:low
+com.miui.player                   # 小米音乐 | risk:low
+com.miui.videoplayer              # 小米视频 | risk:low
+com.miui.notes                    # 小米便签（有用就别关）| risk:low
+com.miui.weather2                 # 天气（桌面小组件会空白）| risk:low
+com.miui.compass                  # 指南针 | risk:low
+com.miui.fm                       # 收音机 | risk:low
+com.miui.fmservice                # 收音机服务 | risk:low
+com.iflytek.inputmethod.miui      # 讯飞输入法小米定制版 | risk:medium
+com.sohu.inputmethod.sogou.xiaomi # 搜狗输入法小米定制版 | risk:medium
+com.baidu.input_mi                # 百度输入法小米定制版 | risk:medium
+com.xiaomi.market                 # 小米应用商店（关了就不自动更新 App）| risk:medium
+com.xiaomi.mipicks                # GetApps（海外版商店）| risk:medium
+com.miui.hybrid                   # 快应用框架（大量广告推送来自这里）| risk:medium
+com.miui.hybrid.accessory         # 快应用附属服务 | risk:medium
+com.miui.cloudservice             # 小米云服务（关掉会掉云同步/查找设备）| risk:medium
+com.miui.cloudbackup              # 云备份 | risk:medium

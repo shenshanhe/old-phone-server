@@ -1,0 +1,21 @@
+# AOSP / 原生安卓：激进档
+# 这一档会关掉一些"看着没用、其实某个功能依赖"的东西。
+# 建议一次只加几条，改完立刻 snapshot 对比，出问题 restore。
+
+com.android.stk                   # SIM 卡工具箱（不换卡就用不到）| risk:medium
+com.android.emergency             # 紧急信息（锁屏上的医疗信息）| risk:medium
+com.android.managedprovisioning   # 企业设备配置（公司不发手机就没用）| risk:low
+com.android.cts.ctsshim           # CTS 兼容性测试桩 | risk:low
+com.android.cts.priv.ctsshim      # CTS 兼容性测试桩（特权）| risk:low
+com.android.proxyhandler          # 代理处理 | risk:low
+com.android.pacprocessor          # PAC 代理脚本解析 | risk:low
+com.android.statementservice      # 应用链接校验，关掉后部分 App 内跳转会失败 | risk:high
+com.android.captiveportallogin    # 公共 Wi-Fi 认证页（机场酒店连不上网）| risk:medium
+com.android.backupconfirm         # 恢复出厂时的备份确认 | risk:medium
+com.android.sharedstoragebackup   # 共享存储备份 | risk:medium
+com.android.traceur               # 系统跟踪（开发者工具）| risk:low
+com.android.dynsystem             # 动态系统更新（Android 10+，支持 GSI）| risk:medium
+com.android.cellbroadcastreceiver # 小区广播（含地震/灾害预警，国内多数省份不发）| risk:high
+com.android.wallpaperbackup       # 壁纸备份 | risk:low
+com.android.egg                   # 彩蛋（连点版本号出来的那个）| risk:low
+com.android.documentsui           # 文件选择器 → 内置黑名单，写了也拒绝

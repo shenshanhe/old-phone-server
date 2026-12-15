@@ -60,16 +60,16 @@ Shipped: `aosp/safe`, `aosp/aggressive`, `miui/safe`, `miui/aggressive`, `emui/s
 
 ## Verified on real hardware
 
-Honor 6X (BLN-AL20) · Android 7.0 / SDK 24 · EMUI 5 · 3.7GB RAM · 25GB storage
+**Redmi Note 10 Pro** · Android 13 / MIUI 14 `V14.0.7.0.TKPCNXM` · 7.5GB RAM · 327 packages
+Executed 5 `risk:low` entries (ad solution / analytics / feedback / Mi Music / Mi Video): **disabled packages 7 → 12**.
 
-| Metric | Baseline |
-|---|---|
-| MemAvailable | 2810 MB / 3730 MB |
-| Storage | 2.5G / 25G (11%) |
-| Battery | 100% / 28°C |
-| Packages | 133 total, 10 disabled |
+**Honor 6X** · Android 7.0 / EMUI 5 · 3.7GB RAM · 133 packages
+Full write→rollback round trip on the screensaver package: `10 → 11` disabled, then `11 → 10` after `restore`, state file auto-cleaned.
 
-Full write→rollback round trip (screensaver `com.android.dreams.phototable`): `10 → 11` disabled, then `11 → 10` after `restore`, with the state file auto-cleaned.
+Two real issues were caught by this round:
+
+1. Only 12 of 23 entries in `miui/safe` existed on MIUI 14 — the rest were legacy package names. The profile has been rewritten from device data, with legacy names split into their own group.
+2. This phone's **default input method is `com.baidu.input_mi`**, which was on the list — running it as-is would have killed the keyboard. The script now reads the default IME and refuses to touch it.
 
 ## Verified / not verified
 
@@ -78,8 +78,10 @@ Full write→rollback round trip (screensaver `com.android.dreams.phototable`): 
 | Windows 11 + PowerShell 7.6.4 | ✅ tested end-to-end |
 | Windows + PowerShell 5.1 | ⚠️ untested (written for 5.1 syntax, saved as UTF-8 BOM) |
 | macOS / Linux (pwsh 7) | ⚠️ untested |
-| Honor 6X / Android 7.0 / EMUI 5 | ✅ tested, package names checked one by one |
-| MIUI 14 / Android 13 | ⚠️ profiles written from known package names, not device-verified |
+| Honor 6X / Android 7.0 / EMUI 5 | ✅ tested, all 25 package names checked |
+| Redmi Note 10 Pro / Android 13 / MIUI 14 | ✅ tested, profile rewritten from device |
+| Input-method guard | ✅ tested (default IME refused) |
+| Samsung / OPPO / vivo / OnePlus | ❌ not supported — contributions welcome |
 | Termux setup | ⚠️ documented, not tested step by step |
 
 No feature is labelled "supported" until it has been run. This table is updated as issues come in.

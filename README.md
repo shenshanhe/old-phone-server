@@ -71,19 +71,38 @@ com.huawei.hwid        # 华为帐号（关掉=掉云空间/查找手机）| ris
 
 风险门禁：`low` 直接执行，`medium` 执行但提示，`high` **必须加 `-Force`**。
 
-内置黑名单（`systemui`、`settings`、`providers.*`、`webview`、`documentsui`、各家桌面）**无论怎么写都拒绝执行**，不给你后悔的机会。清单里不存在的包会被标 `MISS` 跳过，所以换个 ROM 也不会炸。
+内置黑名单（`systemui`、`settings`、`providers.*`、`webview`、`documentsui`、各家桌面）**无论怎么写都拒绝执行**，不给你后悔的机会。**当前正在使用的输入法也会被自动拦下**——这条是实测踩出来的：清单里列了三款定制输入法，其中一款正好是默认输入法，直接执行会让手机没键盘。清单里不存在的包会被标 `MISS` 跳过，所以换个 ROM 也不会炸。
 
 已有清单：`aosp/safe`、`aosp/aggressive`、`miui/safe`、`miui/aggressive`、`emui/safe`、`server`。
 
 ## 实测记录
 
-测试机：荣耀 6X（BLN-AL20）· Android 7.0 / SDK 24 · EMUI 5 · 3.7GB RAM · 25GB 存储
+### 测试机 A：Redmi Note 10 Pro（主力机，Android 13 / MIUI 14）
 
-| 指标 | 精简前 | 说明 |
+M2104K10AC · MIUI 14 `V14.0.7.0.TKPCNXM` · 7.5GB RAM · 107GB 存储 · 327 个包
+
+执行 5 个 `risk:low` 项（广告方案 / 统计 / 用户反馈 / 小米音乐 / 小米视频）：
+
+| 指标 | 精简前 | 精简后 |
 |---|---|---|
-| 可用内存 | 2810 MB / 3730 MB | `snapshot` 抓取 |
-| 存储占用 | 2.5G / 25G（11%） | 133 个包，其中 10 个已禁用 |
-| 电池 | 100% / 28℃ | 插电状态 |
+| 已禁用包数 | 7 | **12** |
+| 可用内存 | 4303 MB / 7503 MB | 4330 MB / 7503 MB |
+| 存储占用 | 27G / 107G | 27G / 107G |
+
+内存只涨 27MB，属于噪声范围——因为这 5 个包本来也没常驻。**已禁用包数是硬数字，内存要静置 30 分钟才有意义**（见 `docs/03-measure.md`）。
+
+这轮测试抓到两个真问题：
+
+1. `miui/safe` 清单 23 条里只有 12 条在这台机器上存在，**10 条是旧版包名**（MSA、天气、便签、收音机等在 MIUI 14 上已经改名或移除）。已按真机核对结果重写清单，旧版包名单独分组并标注。
+2. **这台机器的默认输入法是 `com.baidu.input_mi`**，而它就在清单里——直接执行会把键盘干掉。已给脚本加上默认输入法检测，命中即拒绝：
+
+```
+[FAIL] com.baidu.input_mi                    这是当前正在用的输入法，关了就没键盘
+```
+
+### 测试机 B：荣耀 6X（BLN-AL20，Android 7.0 / EMUI 5）
+
+3.7GB RAM · 25GB 存储 · 133 个包 · 已禁用 10 个
 
 **完整读写闭环验证**（照片屏保 `com.android.dreams.phototable`）：
 
@@ -92,6 +111,8 @@ com.huawei.hwid        # 华为帐号（关掉=掉云空间/查找手机）| ris
 | 基线 | `pm list packages -d` | 10 |
 | 禁用 | `apply -Only ... -Execute` | 11 ✓ |
 | 回滚 | `restore -Execute` | 10 ✓ |
+
+`state/applied.tsv` 记录写入与自动清理也一并验证。
 
 测量方法见 [`docs/03-measure.md`](docs/03-measure.md)，别只信"感觉变快了"。
 
@@ -109,8 +130,10 @@ com.huawei.hwid        # 华为帐号（关掉=掉云空间/查找手机）| ris
 | Windows 11 + PowerShell 7.6.4 | ✅ 已实测（check / snapshot / list / discover / apply / restore 全链路） |
 | Windows + PowerShell 5.1 | ⚠️ 未实测。脚本按 5.1 语法编写、文件存为 UTF-8 BOM，但没有 5.1 环境验证 |
 | macOS / Linux（pwsh 7） | ⚠️ 未实测。脚本只用 pwsh 内置命令，理论上可直接跑 |
-| 荣耀 6X / Android 7.0 / EMUI 5 | ✅ 已实测（`emui/safe` 清单包名逐条核对过） |
-| MIUI 14 / Android 13 | ⚠️ 清单按常见包名编写，未在真机核对 |
+| 荣耀 6X / Android 7.0 / EMUI 5 | ✅ 已实测（`emui/safe` 25 条包名逐条核对，全部命中） |
+| Redmi Note 10 Pro / Android 13 / MIUI 14 | ✅ 已实测（`miui/safe` 23 条中 12 条命中、10 条旧版包名，已按真机重写） |
+| 输入法防护 | ✅ 已实测（默认输入法被拒绝执行） |
+| 其他机型（三星 / OPPO / vivo / 一加） | ❌ 未支持，欢迎按 `docs/02-profiles.md` 补清单 |
 | Termux 常驻方案 | ⚠️ 文档已写，未逐条实测 |
 
 **没测过的，不写"支持"。** 这张表会随 issue 更新。
@@ -144,6 +167,7 @@ old-phone-server/
 
 - 先 `snapshot`，先 dry-run，一次只改一小批（5~8 条）。
 - 别关推送框架、支付、相册、安全中心——那是 `risk:high` 的原因。
+- 别关输入法。脚本会拦当前默认的那个，但换输入法之后要重新确认一遍。
 - 银行/政务类 App 会检测"USB 调试已开启"，用完把调试关掉。
 - 出问题先 `restore -Execute`；真不行再恢复出厂。
 

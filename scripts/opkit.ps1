@@ -276,6 +276,8 @@ function Cmd-Check {
     Write-Row '电池' ("{0}%  {1}C" -f $m.BatteryLevel, $m.BatteryTemp)
     Write-Row '包总数' $m.PkgTotal
     Write-Row '已禁用' $m.PkgDisabled
+    $imeNow = (Invoke-Shell 'settings get secure default_input_method').Trim()
+    if ($imeNow -ne '') { Write-Row '输入法' $imeNow }
 
     Write-Head '下一步'
     Write-Info '1) pwsh ./scripts/opkit.ps1 snapshot -Tag before      # 留基线'
@@ -413,6 +415,7 @@ function Read-Profile {
         $desc = $comment
         $desc = ($desc -replace '\|\s*risk:\w+', '')
         $desc = ($desc -replace '\|\s*action:\w+', '')
+        $desc = ($desc -replace '\|\s*\[[^\]]*\]', '')
         $desc = $desc.Trim().TrimEnd('|').Trim()
 
         $items += [pscustomobject]@{
@@ -452,6 +455,8 @@ function Cmd-Apply {
     $items = @(Read-Profile $script:ProfileName)
     $installed = Get-PackageSet ''
     $disabledBefore = Get-PackageSet 'disabled'
+    # 当前默认输入法：禁用它 = 手机没键盘，必须拦
+    $currentIme = (Invoke-Shell 'settings get secure default_input_method').Trim()
 
     # 展开通配符，先把每条落成具体包名
     $plan = @()
@@ -492,6 +497,11 @@ function Cmd-Apply {
         }
         if (Test-Denied $p.Pkg) {
             Write-Fail ("{0,-44} 命中内置黑名单，拒绝执行" -f $p.Pkg)
+            $nBlock++
+            continue
+        }
+        if ($currentIme -ne '' -and $currentIme.StartsWith($p.Pkg + '/')) {
+            Write-Fail ("{0,-44} 这是当前正在用的输入法，关了就没键盘" -f $p.Pkg)
             $nBlock++
             continue
         }

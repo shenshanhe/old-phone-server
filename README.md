@@ -1,35 +1,33 @@
-# old-phone-server · 旧手机复活计划
+# old-phone-server
 
-> 把吃灰的旧安卓机，在不 Root 的前提下变成 24 小时在线的家用小服务器。
-> 一条命令精简，一条命令回滚，每一步都有数字可查。
+一个用 adb 管理旧安卓机的小工具。做的事很简单：把预装的广告、统计、云服务按清单关掉，以及在你关错的时候把它们装回来。
 
-**v0.1 开发版** · 核心链路已在真机跑通（荣耀 6X / Android 7.0）：禁用 `10 → 11`，回滚 `11 → 10`。
+不用 root，不用解 bootloader。
 
-大多数"旧手机变服务器"教程卡在同一个地方：让你 `pm uninstall` 一堆包，但**没告诉你怎么装回来**。这个仓库把回滚当成第一优先级——每次改动都写进 `state/applied.tsv`，一条 `restore` 全部还原。
+## 为什么写这个
 
-## 它解决什么
+旧手机卡，多数时候不是 CPU 老了，是后台常年挂着一批预装服务。这些东西在设置里没有卸载入口，只能走 adb。
 
-1. 旧手机卡，不是因为 CPU 老了，是因为预装广告、统计、云服务在后台常驻。
-2. 网上精简教程只教删，不教还原，一步错就得刷机。
-3. 想让它 7×24 挂着，却总在休眠、自动更新、后台被杀上翻车。
+网上这类教程很多，但基本是单向的：给一串 `pm uninstall` 命令，跑完就没了。问题是我关错过东西，也见过有人把输入法关了，手机直接没法打字。想装回来得自己查包名、对系统版本，挺烦。
 
-对应三个命令：`apply` 精简、`restore` 回滚、`server` 常驻。
+所以这个工具的重点其实在回滚，不在精简。每次改动都记进 `state/applied.tsv`，`restore` 按记录反向执行，不用靠记忆。
 
-## 30 秒开始
+## 用法
+
+手机打开 USB 调试，电脑装好 Android platform-tools。
 
 ```powershell
-# 前置：手机开「USB 调试」，电脑装 Android platform-tools
-pwsh ./scripts/opkit.ps1 check                              # 认设备、看机况
-pwsh ./scripts/opkit.ps1 snapshot -Tag before               # 留基线
-pwsh ./scripts/opkit.ps1 apply -Profile aosp/safe           # 默认 dry-run，只看不动
+pwsh ./scripts/opkit.ps1 check                              # 认设备，看机况
+pwsh ./scripts/opkit.ps1 snapshot -Tag before               # 留个基线
+pwsh ./scripts/opkit.ps1 apply -Profile aosp/safe           # 只打印，不改
 pwsh ./scripts/opkit.ps1 apply -Profile aosp/safe -Execute  # 真执行
-pwsh ./scripts/opkit.ps1 snapshot -Tag after                # 复测，对比数字
-pwsh ./scripts/opkit.ps1 restore -Execute                   # 不满意，一键还原
+pwsh ./scripts/opkit.ps1 snapshot -Tag after                # 再测一次
+pwsh ./scripts/opkit.ps1 restore -Execute                   # 不满意就还原
 ```
 
-`apply` 不加 `-Execute` 永远是 dry-run。这是故意的。
+`apply` 不带 `-Execute` 永远是 dry run。这是故意的，因为第一次就把清单全跑一遍的人，大概率会关掉不该关的东西。
 
-真实输出长这样（荣耀 6X，dry-run 阶段）：
+dry run 大概长这样，在荣耀 6X 上跑的：
 
 ```
 == 清单 emui/safe  ->  25 条 ==
@@ -51,130 +49,100 @@ pwsh ./scripts/opkit.ps1 restore -Execute                   # 不满意，一键
 | `check` | 环境与设备自检 | 否 |
 | `snapshot [-Tag 名字]` | 内存/存储/电池/包数快照，写 `reports/` | 否 |
 | `list [-User\|-System]` | 列出包 | 否 |
-| `discover <关键词>` | 按关键词找包名（换 ROM 后第一步） | 否 |
+| `discover <关键词>` | 按关键词找包名，换 ROM 后第一步 | 否 |
 | `apply -Profile <清单> [-Execute]` | 按清单精简 | 是 |
 | `restore [-Execute]` | 按记录回滚 | 是 |
 | `server -On\|-Off [-Execute]` | 服务器常驻设置 | 是 |
-| `perf -On\|-Off [-Execute]` | 关闭/恢复系统动画 | 是 |
+| `perf -On\|-Off [-Execute]` | 关/恢复系统动画 | 是 |
 
-通用参数：`-Serial`（多设备时指定）、`-Adb`（adb 路径）、`-Only`（只处理某个包）、`-Force`（放行 `risk:high`）、`-AllowUninstall`（允许卸载而非禁用）。
+其他参数：`-Serial` 指定设备（连了多台时必填），`-Adb` 指定 adb 路径，`-Only` 只处理某个包，`-Force` 放行高风险项，`-AllowUninstall` 允许卸载而不是禁用。
 
-## 精简清单
+## 清单
 
-`profiles/` 按 ROM 分目录，一行一个包，行尾注释写清楚"关了什么后果、风险几级"：
+`profiles/` 下面按 ROM 分目录，一行一个包，后面用注释写清楚关了会怎样、风险几级：
 
 ```
-com.miui.msa.global    # MSA 广告服务 | risk:low
-com.xiaomi.market      # 小米应用商店（关了就不自动更新）| risk:medium
-com.huawei.hwid        # 华为帐号（关掉=掉云空间/查找手机）| risk:high
+com.miui.systemAdSolution   # 系统广告方案「智能服务」，锁屏/桌面广告 | risk:low
+com.xiaomi.market           # 小米应用商店（关了就不自动更新 App）| risk:medium
+com.huawei.hwid             # 华为帐号（关掉=掉云空间/查找手机）| risk:high
 ```
 
-风险门禁：`low` 直接执行，`medium` 执行但提示，`high` **必须加 `-Force`**。
+`risk:low` 直接执行，`medium` 照样执行但会提示，`high` 必须自己加 `-Force`。
 
-内置黑名单（`systemui`、`settings`、`providers.*`、`webview`、`documentsui`、各家桌面）**无论怎么写都拒绝执行**，不给你后悔的机会。**当前正在使用的输入法也会被自动拦下**——这条是实测踩出来的：清单里列了三款定制输入法，其中一款正好是默认输入法，直接执行会让手机没键盘。清单里不存在的包会被标 `MISS` 跳过，所以换个 ROM 也不会炸。
+另外两条硬拦：`systemui`、`settings`、`providers.*`、`webview`、`documentsui`、各家桌面这些写在清单里也不会执行；当前正在用的输入法同样会被拒绝。输入法那条不是预防性设计，是测试时真碰上了，见下面。
 
-已有清单：`aosp/safe`、`aosp/aggressive`、`miui/safe`、`miui/aggressive`、`emui/safe`、`server`。
+清单里写了但手机上不存在的包，会标 `MISS` 跳过。所以包名写错、或者换个 ROM，最坏情况是什么都没发生，不会把手机搞坏。
 
-## 实测记录
+目前有 `aosp/safe`、`aosp/aggressive`、`miui/safe`、`miui/aggressive`、`emui/safe`、`server` 六份。
 
-### 测试机 A：Redmi Note 10 Pro（主力机，Android 13 / MIUI 14）
+## 实测
 
-M2104K10AC · MIUI 14 `V14.0.7.0.TKPCNXM` · 7.5GB RAM · 107GB 存储 · 327 个包
+两台机器，都是实机跑的。
 
-执行 5 个 `risk:low` 项（广告方案 / 统计 / 用户反馈 / 小米音乐 / 小米视频）：
+**Redmi Note 10 Pro**（M2104K10AC，Android 13 / MIUI 14 `V14.0.7.0.TKPCNXM`，7.5G 内存，327 个包）
 
-| 指标 | 精简前 | 精简后 |
+挑了 5 个 `risk:low` 项执行：广告方案、统计、用户反馈、小米音乐、小米视频。
+
+| | 前 | 后 |
 |---|---|---|
-| 已禁用包数 | 7 | **12** |
-| 可用内存 | 4303 MB / 7503 MB | 4330 MB / 7503 MB |
-| 存储占用 | 27G / 107G | 27G / 107G |
+| 已禁用包数 | 7 | 12 |
+| 可用内存 | 4303 MB | 4330 MB |
 
-内存只涨 27MB，属于噪声范围——因为这 5 个包本来也没常驻。**已禁用包数是硬数字，内存要静置 30 分钟才有意义**（见 `docs/03-measure.md`）。
+内存只涨了 27MB，基本是噪声，因为这五个包本来也没在跑。所以别拿内存当卖点，包数才是硬指标；内存要静置半小时才看得出来，方法写在 `docs/03-measure.md`。
 
-这轮测试抓到两个真问题：
+这一轮踩出两个问题，都改了：
 
-1. `miui/safe` 清单 23 条里只有 12 条在这台机器上存在，**10 条是旧版包名**（MSA、天气、便签、收音机等在 MIUI 14 上已经改名或移除）。已按真机核对结果重写清单，旧版包名单独分组并标注。
-2. **这台机器的默认输入法是 `com.baidu.input_mi`**，而它就在清单里——直接执行会把键盘干掉。已给脚本加上默认输入法检测，命中即拒绝：
+1. `miui/safe` 原有 23 条，其中只有 12 条在这台机器上存在。剩下 10 条是旧版本 MIUI 的包名（MSA、天气、便签、指南针、收音机那些，MIUI 14 上已经改名或者没了）。清单按真机重新对了一遍，过时的单独归到后面并标注了。
+2. 这台手机的默认输入法是 `com.baidu.input_mi`，正躺在清单里。按原样执行就是键盘失灵。现在脚本会先读一遍默认输入法，命中就拒绝：
 
 ```
 [FAIL] com.baidu.input_mi                    这是当前正在用的输入法，关了就没键盘
 ```
 
-### 测试机 B：荣耀 6X（BLN-AL20，Android 7.0 / EMUI 5）
+**荣耀 6X**（BLN-AL20，Android 7.0 / EMUI 5，3.7G 内存，133 个包）
 
-3.7GB RAM · 25GB 存储 · 133 个包 · 已禁用 10 个
+拿屏保包完整走了一遍禁用和回滚：已禁用数 10 → 11 → 10，`state/applied.tsv` 写入和清理都正常。
 
-**完整读写闭环验证**（照片屏保 `com.android.dreams.phototable`）：
+## 没测过的
 
-| 步骤 | 命令 | 已禁用包数 |
-|---|---|---|
-| 基线 | `pm list packages -d` | 10 |
-| 禁用 | `apply -Only ... -Execute` | 11 ✓ |
-| 回滚 | `restore -Execute` | 10 ✓ |
-
-`state/applied.tsv` 记录写入与自动清理也一并验证。
-
-测量方法见 [`docs/03-measure.md`](docs/03-measure.md)，别只信"感觉变快了"。
-
-## 无 Root 的硬边界
-
-- 改不了 CPU 调度器、内核参数、`build.prop`
-- 删不掉系统分区里的包，只能"对当前用户隐藏"（OTA 后部分会回来）
-- 没有系统级自启管理，只能靠禁包切断唤醒路径
-- 具体原理和每个手段的适用边界见 [`docs/01-why-no-root.md`](docs/01-why-no-root.md)
-
-## 已验证 / 未验证
-
-| 项目 | 状态 |
+| | 状态 |
 |---|---|
-| Windows 11 + PowerShell 7.6.4 | ✅ 已实测（check / snapshot / list / discover / apply / restore 全链路） |
-| Windows + PowerShell 5.1 | ⚠️ 未实测。脚本按 5.1 语法编写、文件存为 UTF-8 BOM，但没有 5.1 环境验证 |
-| macOS / Linux（pwsh 7） | ⚠️ 未实测。脚本只用 pwsh 内置命令，理论上可直接跑 |
-| 荣耀 6X / Android 7.0 / EMUI 5 | ✅ 已实测（`emui/safe` 25 条包名逐条核对，全部命中） |
-| Redmi Note 10 Pro / Android 13 / MIUI 14 | ✅ 已实测（`miui/safe` 23 条中 12 条命中、10 条旧版包名，已按真机重写） |
-| 输入法防护 | ✅ 已实测（默认输入法被拒绝执行） |
-| 其他机型（三星 / OPPO / vivo / 一加） | ❌ 未支持，欢迎按 `docs/02-profiles.md` 补清单 |
-| Termux 常驻方案 | ⚠️ 文档已写，未逐条实测 |
+| Windows + PowerShell 7.6.4 | 跑过完整流程 |
+| Windows + PowerShell 5.1 | 没跑过。脚本按 5.1 的语法写的，文件也存成 UTF-8 BOM，但手上没有 5.1 环境 |
+| macOS / Linux（pwsh 7） | 没跑过，脚本只用 pwsh 自带的东西，理论上能直接跑 |
+| 荣耀 6X / Android 7 / EMUI 5 | 跑过，`emui/safe` 25 条包名逐条对过 |
+| Redmi Note 10 Pro / Android 13 / MIUI 14 | 跑过，`miui/safe` 按真机重写了 |
+| 三星、OPPO、vivo、一加 | 没做。欢迎按 `docs/02-profiles.md` 补 |
+| Termux 常驻 | 文档写了，没逐条试 |
 
-**没测过的，不写"支持"。** 这张表会随 issue 更新。
+没跑过的东西，这里不会写成"支持"。
 
-## 和现成工具比
+## 无 root 改不了什么
 
-| | 一句话 | 缺什么 |
-|---|---|---|
-| 网上的"一键精简脚本" | 直接批量删 | 没有回滚记录，删完就没了 |
-| ADB AppControl（Windows GUI） | 功能全、可视化 | 闭源 GUI，清单不可审计、不好进脚本 |
-| Shizuku | 手机上跑，能给 App 授权 | 得再装一个 App，且要每次手动启动 |
-| 本仓库 | 命令行 + 纯文本清单 + 状态文件回滚 | 没有 GUI，第一次用要读 README |
+- CPU 调度器、内核参数、`build.prop`，都要 root
+- 系统分区里的包删不掉，只能对当前用户隐藏，系统升级后有一部分会回来
+- 没有系统级的自启管理，只能靠禁包去断唤醒路径
 
-## 目录
+`docs/01-why-no-root.md` 里写了每个手段的边界。
 
-```
-old-phone-server/
-├─ scripts/opkit.ps1      唯一入口，PowerShell 7 / 5.1 均可
-├─ profiles/
-│  ├─ aosp/               原生安卓  safe / aggressive
-│  ├─ miui/               MIUI / HyperOS
-│  ├─ emui/safe.txt       EMUI / HarmonyOS
-│  └─ server.txt          服务器模式额外要关的
-├─ docs/                  原理、清单语法、测量方法、FAQ
-├─ termux/setup.md        sshd / wake-lock / 内网穿透
-├─ reports/               snapshot 输出（已 gitignore）
-└─ state/                 回滚记录（已 gitignore）
-```
+## 注意
 
-## 安全提示
+先 `snapshot`，先 dry run，一次别超过十条。
 
-- 先 `snapshot`，先 dry-run，一次只改一小批（5~8 条）。
-- 别关推送框架、支付、相册、安全中心——那是 `risk:high` 的原因。
-- 别关输入法。脚本会拦当前默认的那个，但换输入法之后要重新确认一遍。
-- 银行/政务类 App 会检测"USB 调试已开启"，用完把调试关掉。
-- 出问题先 `restore -Execute`；真不行再恢复出厂。
+推送框架、支付、相册、安全中心这几类别动，这是它们被标成 `risk:high` 的原因。输入法也别动，脚本会拦当前默认的那个，但换了输入法之后要再确认一次。
 
-## 参与
+银行和政务类 App 会检测 USB 调试有没有开，用完记得关掉开发者选项。
 
-最欢迎的贡献方式是**给你的机型补一份清单**：`list -System` → `discover <厂商名>` → 新建 `profiles/<rom>/safe.txt` → dry-run 确认没有大量 `MISS` → PR 时贴上改前改后的 `snapshot` 数字。
+出问题先 `restore -Execute`，实在不行再恢复出厂。
 
-## License
+## 其他文档
+
+- `docs/01-why-no-root.md` 无 root 能做什么、做不到什么
+- `docs/02-profiles.md` 清单语法、风险分级、给自己的机型加清单
+- `docs/03-measure.md` 怎么测（以及四个容易骗到自己的地方）
+- `docs/04-faq.md` 连不上、装不回来、推送没了、电池会鼓
+- `termux/setup.md` sshd、wake lock、外网访问
+
+## 许可
 
 MIT

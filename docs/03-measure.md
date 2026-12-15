@@ -52,7 +52,7 @@ pwsh ./scripts/opkit.ps1 snapshot -Tag before
 3. **`dumpsys battery` 的温度是 0.1℃ 单位**：`280` 是 28.0℃，别当成 280 度。
 4. **同一天同一时段测**：早上和晚上基站信号强度不同，待机掉电能差一倍。
 
-## 四、本仓库测试机的真实基线
+## 四、测试机跑出来的基线
 
 荣耀 6X（BLN-AL20）· Android 7.0 / SDK 24 · EMUI 5 · 3.7GB RAM · 25GB 存储
 
@@ -67,4 +67,4 @@ pwsh ./scripts/opkit.ps1 snapshot -Tag before
 
 这台机器的读写闭环验证：禁用照片屏保后已禁用包数 `10 → 11`，`restore` 之后 `11 → 10`，`state/applied.tsv` 自动清空。
 
-> 这组数字是 `snapshot` 直接抓出来的，不是估算。你自己的机器跑一遍就有自己的数字——**把两个数字贴进 PR，比什么描述都有用。**
+这组数字是 `snapshot` 直接抓出来的，不是估的。你自己的机器跑一遍也会有自己的一组，提交清单时把改前改后一并贴上就行，比写一堆形容词管用。

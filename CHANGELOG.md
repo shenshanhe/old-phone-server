@@ -1,5 +1,12 @@
 # 变更记录
 
+## v0.1.1 — 2026-12-16
+
+- 回滚状态按设备序列号分文件：`state/applied-<序列号>.tsv`、`state/restored-<序列号>.tsv`。之前在荣耀上 `restore` 会把 Redmi 的记录也拿去还原，报 Unknown package，现在两台各看各的
+- 新增 `assets/demo.gif`：荣耀 6X 上的真实输出（快照 → dry run → 执行 → 回滚 → 再快照），README 首屏引用
+- README 拆成英文默认（`README.md`）+ 中文版（`README.zh-CN.md`），顶部互相链接
+- 回滚完成提示从 "applied.tsv 已清空" 改为 "回滚记录已清空"
+
 ## v0.1 — 2026-12-15
 
 首个可用版本。核心链路在一台真实设备（荣耀 6X / Android 7.0 / EMUI 5）上跑通。

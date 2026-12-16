@@ -435,10 +435,17 @@ function Test-Denied([string]$Pkg) {
     return $false
 }
 
-function Add-State([string]$Pkg, [string]$Action) {
+# 每台设备一份状态文件，避免在 A 机上 restore 时去动 B 机的记录
+function Get-StateFile([string]$Kind) {
     $dir = Join-Path $script:RepoRoot 'state'
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-    $f = Join-Path $dir 'applied.tsv'
+    $dev = 'unknown'
+    if ($script:SerialName) { $dev = ($script:SerialName -replace '[^\w\-\.]', '_') }
+    return (Join-Path $dir ("{0}-{1}.tsv" -f $Kind, $dev))
+}
+
+function Add-State([string]$Pkg, [string]$Action) {
+    $f = Get-StateFile 'applied'
     $row = "{0}`t{1}`t{2}" -f $Pkg, $Action, (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')
     Add-Content -LiteralPath $f -Value $row -Encoding UTF8
 }
@@ -556,11 +563,10 @@ function Cmd-Apply {
 
 function Cmd-Restore {
     Connect-Device | Out-Null
-    $dir = Join-Path $script:RepoRoot 'state'
-    $f = Join-Path $dir 'applied.tsv'
+    $f = Get-StateFile 'applied'
 
     if (-not (Test-Path -LiteralPath $f)) {
-        Write-Skip '没有 state/applied.tsv，说明本工具还没在这台机器上执行过写操作。'
+        Write-Skip ("没有这台设备的回滚记录（state/{0}），说明本工具还没在这台机器上执行过写操作。" -f (Split-Path -Leaf $f))
         return
     }
 
@@ -624,14 +630,14 @@ function Cmd-Restore {
 
         if ($keep.Count -eq 0) {
             Remove-Item -LiteralPath $f -Force
-            Write-Ok 'applied.tsv 已清空（全部回滚完成）'
+            Write-Ok '回滚记录已清空（全部回滚完成）'
         }
         else {
             Set-Content -LiteralPath $f -Value $keep -Encoding UTF8
             Write-Info ("applied.tsv 保留 {0} 条待处理" -f $keep.Count)
         }
 
-        $log = Join-Path $dir 'restored.tsv'
+        $log = Get-StateFile 'restored'
         $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
         foreach ($x in $targets) {
             if ($failed -contains $x) { continue }
@@ -722,7 +728,7 @@ function Show-Help {
     Write-Host '  list [-User|-System]           列出包（只读）'
     Write-Host '  discover <关键词>              按关键词找包名（只读）'
     Write-Host '  apply -Profile <清单> [-Execute]   按清单精简，默认 dry-run'
-    Write-Host '  restore [-Execute]             按 state/applied.tsv 回滚'
+    Write-Host '  restore [-Execute]             按本机的 state/applied-<序列号>.tsv 回滚'
     Write-Host '  server -On|-Off [-Execute]     服务器常驻设置'
     Write-Host '  perf -On|-Off [-Execute]       关闭/恢复系统动画'
     Write-Host ''
